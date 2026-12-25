@@ -37,15 +37,15 @@ small{font-size:14px;color:#566270}
 <div>
 <div class="figs" aria-live="polite">
 <div><b id="val"></b><span>value per share to AstraZeneca</span></div>
-<div><b id="gap"></b><span>after the price and expected CVR</span></div>
+<div><b id="gap"></b><span>after the price, expected CVR and fees</span></div>
 <div><b id="odds"></b><span>of simulated outcomes create value</span></div>
 </div>
 <svg id="chart" role="img" aria-label="Histogram of simulated value per share"></svg>
-<small>10,000 simulated outcomes. Dark bars beat $128 before any CVR payment.</small>
+<small>10,000 simulated outcomes. Dark bars beat $128 before fees and any CVR payment.</small>
 </div>
 </div>
 <h2>What moves the answer</h2>
-<p>Uptake in acquired hypothalamic obesity (HO) matters most. The starting point, 63.5% of diagnosed patients, is the level that makes Rhythm on its own worth $86.44, its share price before the rumors. AstraZeneca breaks even at about 60%.</p>
+<p>Uptake in acquired hypothalamic obesity (HO) matters most. The starting point, 63.5% of diagnosed patients, is the level that makes Rhythm on its own worth $86.44, its share price before the rumors. AstraZeneca breaks even at about 61%.</p>
 <table>
 <tr><th>If this happens</th><th>Value per share</th></tr>
 <tbody id="cases"></tbody>
@@ -64,7 +64,7 @@ const inputs = [
   ['syn', 'Annual cost savings, $ million', 0, 400, 10, 120, '']
 ];
 const $ = id => document.getElementById(id);
-const PX = 128, SH = 10100 / 128, CASH = 220, UP = 0.2;
+const PX = 128, SH = 10100 / 128, FEE = 120 / SH, CASH = 220, UP = 0.2;
 const gg = [.08, .07, .05, .03, .02], hr = [.3, .5, .7, .85], br = [.25, .5, .75], pr = [.2, .45, .7, .9];
 const rd = [230, 260, 270, 250, 220];
 
@@ -105,7 +105,7 @@ function simulate(a, n = 10000) {
     const v = value({ ...a, pen: tri(a.pen - .185, a.pen, a.pen + .115) }, b, w, x);
     const mono = w && x.wd === 0, other = u() < .05;
     const paid = mono ? 14 / (1 + a.wacc) ** 4 : other ? 14 / (1 + a.wacc) ** 6 : 0;
-    vals.push(v); if (v - PX - paid > 0) wins++;
+    vals.push(v); if (v - PX - FEE - paid > 0) wins++;
   }
   return { vals, odds: wins / n };
 }
@@ -126,7 +126,7 @@ function update() {
   const a = read();
   for (const [id, , , , , , unit] of inputs) $(id + 'Out').textContent = $(id).value + unit;
   const v = value(a, a.bpos, a.wpos), sim = simulate(a);
-  $('val').textContent = money(v); $('gap').textContent = money(v - PX - cvrCost(a)); $('odds').textContent = Math.round(sim.odds * 100) + '%';
+  $('val').textContent = money(v); $('gap').textContent = money(v - PX - FEE - cvrCost(a)); $('odds').textContent = Math.round(sim.odds * 100) + '%';
   last = sim.vals; draw();
   $('cases').innerHTML = [['Your settings', v], ['Both pipeline drugs fail', value(a, 0, 0)], ['Only bivamelagon is approved', value(a, 1, 0)], ['Both are approved', value(a, 1, 1)], ['HO uptake is 10 points lower', value({ ...a, pen: a.pen - .1 }, a.bpos, a.wpos)]]
     .map(([t, z]) => `<tr><td>${t}</td><td>${money(z)}</td></tr>`).join('');

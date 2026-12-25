@@ -10,7 +10,7 @@ N = len(YEARS)
 
 BASE = dict(
     # ---- Deal / market ----
-    offer_px=128.0, cvr_amt=14.0, fd_shares=78.906,   # 10,100 / 128
+    offer_px=128.0, fees=120.0, cvr_amt=14.0, fd_shares=78.906,   # 10,100 / 128
     unaffected_px=86.44, cvr_ontime=0.50, cvr_cotherapy=0.05, current_px=127.55, net_cash=220.0,
     # ---- Imcivree genetic (BBS, POMC/LEPR) ----
     gen_2026=215.0, gen_growth=[0.08, 0.07, 0.05, 0.03, 0.02] + [0.0] * 9,

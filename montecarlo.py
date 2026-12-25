@@ -1,6 +1,6 @@
 """
 Runs 10,000 trial and launch outcomes through model.py.
-A path counts as a win if value beats $128 plus the CVR, when it pays.
+A path counts as a win if value beats $128, deal fees and the CVR, when it pays.
 python montecarlo.py writes mc_results.json and two charts.
 """
 import json
@@ -51,7 +51,7 @@ def run():
     for name, b in [("standalone", STANDALONE), ("az", AZ), ("lilly", LILLY)]:
         vals, cvrs, pays = zip(*(path_value(b, d) for d in draws))
         vals = np.array(vals); cvrs = np.array(cvrs)
-        npv = vals - BASE["offer_px"] - cvrs
+        npv = vals - BASE["offer_px"] - cvrs - BASE["fees"] / BASE["fd_shares"]
         out[name] = dict(
             mean=float(vals.mean()), p5=float(np.percentile(vals, 5)),
             p25=float(np.percentile(vals, 25)), p50=float(np.median(vals)),
